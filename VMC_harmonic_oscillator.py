@@ -93,7 +93,7 @@ h_bar_2 = 1
 x_0_metropolis = 0.0
 current_num_samples = 20000
 num_burn_in = 1000
-alpha_i = 0.7
+#alpha_i = 0.7
 grad_descent_coeff = 0.1
 max_iterations = 1500
 
@@ -118,38 +118,48 @@ def E_v_estimator(alpha, num_samples):
     
 
 #Create arrays to store E_v and local gradient (dE_dalpha) values + uncertaintes.
-E_v_history = np.array([])
-E_v_uncertainty_history = np.array([])
-dE_dalpha_history = np.array([])
-dE_alpha_uncertainty_history = np.array([])
-alpha_history = np.array([])    
+for k, alpha_i in enumerate([0.7, 0.3, 1]):
+    E_v_history = np.array([])
+    E_v_uncertainty_history = np.array([])
+    dE_dalpha_history = np.array([])
+    dE_alpha_uncertainty_history = np.array([])
+    alpha_history = np.array([])    
 
-for i in range(max_iterations):
-    
-    if len(E_v_history)<5:
-        current_num_samples = 20000
-    else:
-        recent_spread = np.std(E_v_history[-5:])
-        if recent_spread < 0.002:
-            current_num_samples = 300000
-            d_alpha = 0.025
-        elif recent_spread < 0.01:
-            current_num_samples = 50000
-        else: 
-            current_num_samples = 20000
-    
-    E_v_i = E_v_estimator(alpha=alpha_i, num_samples=current_num_samples)
-    
-    E_v_history, E_v_uncertainty_history, dE_dalpha_history, dE_alpha_uncertainty_history, alpha_history = np.append(E_v_history, E_v_i[0]), np.append(E_v_uncertainty_history, E_v_i[1]), np.append(dE_dalpha_history, E_v_i[2]), np.append(dE_alpha_uncertainty_history, E_v_i[3]), np.append(alpha_history, alpha_i) #RECORD VARIATIONAL ENERGY AND LOCAL GRADIENT (dE_dalpha) FOR EACH alpha VALUE
-    
-    alpha_i = alpha_i - grad_descent_coeff*E_v_i[2] #alpha UPDATE RULE -> linear gradient descent with static weighting coefficient
-    
-    if alpha_i <= 0: #ALPHA MUST BE NON-NEGATIVE -> set small positive floor to prevent negative alpha values
-        alpha_i = 0.0001
+    for i in range(max_iterations):
         
-    #DETERMINE IF ALGORITHM HAS CONVERGED TO A MINIMA 
-    if len(alpha_history) >= 15 and np.all(np.abs(dE_dalpha_history[-15:]) < 1e-5):
-        break
+        if len(E_v_history)<5:
+            current_num_samples = 20000
+        else:
+            recent_spread = np.std(E_v_history[-5:])
+            if recent_spread < 0.002:
+                current_num_samples = 300000
+                d_alpha = 0.025
+            elif recent_spread < 0.01:
+                current_num_samples = 50000
+            else: 
+                current_num_samples = 20000
+        
+        E_v_i = E_v_estimator(alpha=alpha_i, num_samples=current_num_samples)
+        
+        E_v_history, E_v_uncertainty_history, dE_dalpha_history, dE_alpha_uncertainty_history, alpha_history = np.append(E_v_history, E_v_i[0]), np.append(E_v_uncertainty_history, E_v_i[1]), np.append(dE_dalpha_history, E_v_i[2]), np.append(dE_alpha_uncertainty_history, E_v_i[3]), np.append(alpha_history, alpha_i) #RECORD VARIATIONAL ENERGY AND LOCAL GRADIENT (dE_dalpha) FOR EACH alpha VALUE
+        
+        alpha_i = alpha_i - grad_descent_coeff*E_v_i[2] #alpha UPDATE RULE -> linear gradient descent with static weighting coefficient
+        
+        if alpha_i <= 0: #ALPHA MUST BE NON-NEGATIVE -> set small positive floor to prevent negative alpha values
+            alpha_i = 0.0001
+            
+        #DETERMINE IF ALGORITHM HAS CONVERGED TO A MINIMA 
+        if len(alpha_history) >= 15 and np.all(np.abs(dE_dalpha_history[-15:]) < 1e-5):
+            break
+        
+    if k==0:
+        results_7 = np.array([alpha_history, E_v_history, E_v_uncertainty_history])
+    if k==1:
+        results_3 = np.array([alpha_history, E_v_history, E_v_uncertainty_history])
+    if k==2:
+        results_1 = np.array([alpha_history, E_v_history, E_v_uncertainty_history])
+
+
 
 
 '''    
@@ -369,14 +379,14 @@ sigma_analytic = np.abs(0.5*m*w**2 - 2*h_bar_2*a_fine**2/m) / (2*np.sqrt(2)*a_fi
 
 fig, ax = plt.subplots(figsize=FIGSIZE)
 ax.plot(a_fine, sigma_analytic, color=C_THEORY, lw=1.3,
-        label=r'Analytic $\mathrm{std}[E_L]$')
+        label=r'Analytic $\mathrm{std}[E_{loc}]$')
 ax.plot(alpha_scan, std_scan, 'o', ms=3.5, color=C_DATA,
         label='Sampled')
 ax.axvline(0.5, color=C_REF, ls='--', lw=1.0, alpha=0.7,
            label=r'$\alpha_0=m\omega/2\hbar$')
 
 ax.set_xlabel(r'$\alpha$')
-ax.set_ylabel(r'$\mathrm{std}\,[E_L(x)]$')
+ax.set_ylabel(r'$\mathrm{std}\,[E_{loc}(x)]$')
 ax.set_title('Zero-variance property at the optimal parameter')
 ax.legend()
 fig.savefig('Plots/zero_variance.png')
@@ -384,18 +394,31 @@ plt.show()
 
 # 4. Optimisation and convergence
 # 4.1 Minimisation trajectory (E(alpha) against iteration)& (alpha against iteration)
-it = np.arange(len(alpha_history))
+
+
+it_7 = np.arange(len(results_7[0]))
+it_3 = np.arange(len(results_3[0]))
+it_1 = np.arange(len(results_1[0]))
 
 fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.0, 5.4), sharex=True)
 
-ax1.plot(it, alpha_history, color=C_DATA, lw=1.1)
+ax1.plot(it_7, results_7[0], lw=1.1, label=r'$\alpha_1 = 0.7$')
+ax1.plot(it_3, results_3[0], lw=1.1, label=r'$\alpha_1 = 0.3$')
+ax1.plot(it_1, results_1[0], lw=1.1, label=r'$\alpha_1 = 1.0$')
+
+
 ax1.axhline(0.5, color=C_REF, ls='--', lw=1.0, label=r'Exact $\alpha_0=0.5$')
 ax1.set_ylabel(r'$\alpha$')
 ax1.legend()
 ax1.set_title('Gradient-descent optimisation trajectory')
 
-ax2.errorbar(it, E_v_history, yerr=E_v_uncertainty_history,
-             color=C_DATA, lw=1.0, elinewidth=0.6, capsize=1.5)
+ax2.errorbar(it_7, results_7[1], yerr=results_7[2],
+            lw=1.0, elinewidth=0.6, capsize=1.5)
+ax2.errorbar(it_3, results_3[1], yerr=results_3[2],
+            lw=1.0, elinewidth=0.6, capsize=1.5)
+ax2.errorbar(it_1, results_1[1], yerr=results_1[2],
+            lw=1.0, elinewidth=0.6, capsize=1.5)
+
 ax2.axhline(0.5, color=C_REF, ls='--', lw=1.0, label=r'Exact $E_0=0.5$')
 ax2.set_xlabel(r'Iteration')
 ax2.set_ylabel(r'$E_{trial}$')
