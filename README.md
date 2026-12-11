@@ -186,3 +186,13 @@ This project was used as a proof of concept of the Variational Monte Carlo metho
 Additionally, the problem here is simplified by the fact that $E_{trial}(\alpha)$ has only a single minimum. This is not always the case, and in a more complex problem the minimiser could converge to a local rather than global minimum, giving a poorer estimate of $E_0$. The autocorrelation correction was also applied as a single fixed factor, assumed independent of $\alpha$, rather than recomputed at each step of the optimisation.
 
 Extensions of this project include scaling to more complex quantum systems with multiple coordinates and more complex wavefunction ansätze with a higher-dimensional parameter space, such as the helium atom. Another extension is to replace the fixed functional form with a neural network, using its weights as the variational parameters. This removes the systematic error introduced by restricting the search to a fixed functional form.
+
+## References
+
+1. J. Toulouse, R. Assaraf and C. J. Umrigar, "Introduction to the Variational and Diffusion Monte Carlo Methods," *Advances in Quantum Chemistry* **73**, 285–314 (2016). [arXiv:1508.02989](https://arxiv.org/abs/1508.02989)
+
+2. R. Peng and G. K.-L. Chan, "First- and quasi-second-order optimization algorithms in variational Monte Carlo," *Physical Review Research* **7**, 043351 (2025). [doi:10.1103/r7c3-zq4b](https://doi.org/10.1103/r7c3-zq4b)
+
+3. TU Delft Computational Physics, "Variational Quantum Monte Carlo," course project notes. [compphys.quantumtinkerer.tudelft.nl/proj2-intro-vqmc](https://compphys.quantumtinkerer.tudelft.nl/proj2-intro-vqmc/)
+
+4. ritvikmath, "Metropolis - Hastings : Data Science Concepts," Youtube video. [Metropolis - Hastings : Data Science Concepts](https://www.youtube.com/watch?v=yCv2N7wGDCw)
